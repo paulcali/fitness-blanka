@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ff4d8d">
+<title>FitLife · Blanka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+/* ============ RESET & BASE ============ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+-webkit-tap-highlight-color:transparent
+:root{
+  --pink-50:#fff1f6;
+  --pink-100:#ffe4ed;
+  --pink-200:#ffc9dd;
+  --pink-300:#ff9ec0;
+  --pink-400:#ff6fa3;
+  --pink-500:#ff4d8d;
+  --pink-600:#ed1d6d;
+  --pink-700:#c90e5a;
+  --yellow-50:#fffbeb;
+  --yellow-100:#fff3c4;
+  --yellow-200:#ffe585;
+  --yellow-300:#ffd24d;
+  --yellow-400:#fab515;
+  --yellow-500:#e69500;
+  --cream:#fff8f2;
+  --ink:#1a0d14;
+  --ink-2:#2e1822;
+  --ink-3:#3d2433;
+  --text:#fff8f2;
+  --text-2:#e8d5dc;
+  --text-muted:#a08894;
+  --text-dim:#6b5560;
+  --line:rgba(255,255,255,0.08);
+  --line-2:rgba(255,255,255,0.14);
+  --line-strong:rgba(255,255,255,0.22);
+  --glass:rgba(255,255,255,0.04);
+  --glass-2:rgba(255,255,255,0.07);
+  --grad-pink:linear-gradient(135deg,#ff4d8d 0%,#ff6fa3 100%);
+  --grad-yellow:linear-gradient(135deg,#ffd24d 0%,#fab515 100%);
+  --grad-warm:linear-gradient(135deg,#ff4d8d 0%,#ff8c42 50%,#ffd24d 100%);
+  --grad-text:linear-gradient(135deg,#ff9ec0 0%,#ffd24d 100%);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.12);
+  --shadow-md:0 8px 28px rgba(0,0,0,0.18);
+  --shadow-pink:0 12px 40px rgba(255,77,141,0.25);
+  --shadow-yellow:0 12px 40px rgba(250,181,21,0.25);
+  --radius-sm:10px;
+  --radius:16px;
+  --radius-lg:24px;
+  --radius-xl:32px;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:#15080d;
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:-0.015em;
+  line-height:1.5;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-3;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%,rgba(255,77,141,0.22),transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%,rgba(250,181,21,0.16),transparent 60%),
+    radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,111,163,0.05),transparent 70%),
+    #15080d;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:
+    radial-gradient(circle at 25% 25%,rgba(255,255,255,0.018) 1px,transparent 1.5px),
+    radial-gradient(circle at 75% 75%,rgba(255,255,255,0.018) 1px,transparent 1.5px);
+  background-size:32px 32px,42px 42px;
+  background-position:0 0,16px 16px;
+  mask:radial-gradient(ellipse at center,black 40%,transparent 90%);
+  -webkit-mask:radial-gradient(ellipse at center,black 40%,transparent 90%);
+}
+
+/* ============ TYPO ============ */
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.025em;line-height:1.15}
+.gradient-text{
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.gradient-pink{background:var(--grad-pink);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gradient-yellow{background:var(--grad-yellow);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ============ LAYOUT ============ */
+#app{min-height:100vh;display:flex;flex-direction:column}
+main{max-width:1200px;margin:0 auto;padding:24px 20px 100px;width:100%}
+.page{display:none;animation:pageIn .5s cubic-bezier(.2,.8,.2,1)}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ HEADER ============ */
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(21,8,13,0.72);
+  backdrop-filter:blur(24px) saturate(160%);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  border-bottom:1px solid var(--line);
+  padding:14px 20px;
+  display:flex;align-items:center;gap:14px;
+  max-width:1200px;margin:0 auto;
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;font-size:18px;
+  letter-spacing:-0.02em;
+  white-space:nowrap;
+}
+.logo-mark{
+  width:34px;height:34px;border-radius:11px;
+  background:var(--grad-warm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;
+  box-shadow:0 6px 18px rgba(255,77,141,0.4);
+  position:relative;overflow:hidden;
+}
+.logo-mark::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.25),transparent);
+  transform:translateX(-100%);
+  animation:shine 4s ease-in-out infinite;
+}
+@keyframes shine{
+  0%,70%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+.logo-text{
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+nav{
+  display:flex;gap:2px;flex:1;justify-content:center;
+  overflow-x:auto;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  background:none;border:none;
+  color:var(--text-muted);
+  padding:9px 14px;border-radius:10px;
+  cursor:pointer;
+  font-family:inherit;font-size:13.5px;font-weight:600;
+  transition:.2s;white-space:nowrap;
+  display:flex;align-items:center;gap:7px;
+}
+.nav-btn:hover{color:var(--text-2);background:var(--glass)}
+.nav-btn.active{
+  color:var(--text);
+  background:var(--glass-2);
+  box-shadow:inset 0 0 0 1px var(--line-2);
+}
+.nav-btn .ico{font-size:15px;line-height:1}
+.header-right{display:flex;align-items:center;gap:8px}
+.streak-badge{
+  background:var(--glass-2);
+  border:1px solid var(--line-2);
+  padding:7px 12px;border-radius:30px;
+  font-size:12.5px;font-weight:700;white-space:nowrap;
+  display:flex;align-items:center;gap:5px;
+  font-family:'Space Grotesk',sans-serif;
+}
+.avatar-btn{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--grad-pink);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:#fff;
+  box-shadow:0 4px 14px rgba(255,77,141,0.4);
+  transition:.2s;
+}
+.avatar-btn:hover{transform:scale(1.06)}
+
+/* ============ AUTH ============ */
+.auth-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  position:relative;
+}
+.auth-card{
+  background:rgba(46,24,34,0.6);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--line-2);
+  border-radius:var(--radius-xl);
+  padding:40px 32px;
+  max-width:420px;width:100%;
+  box-shadow:var(--shadow-md);
+  position:relative;overflow:hidden;
+}
+.auth-card::before{
+  content:'';position:absolute;top:-50%;left:-20%;
+  width:140%;height:200%;
+  background:radial-gradient(ellipse,rgba(255,77,141,0.15),transparent 60%);
+  filter:blur(40px);pointer-events:none;
+}
+.auth-logo{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-bottom:24px;position:relative;
+}
+.auth-logo .logo-mark{width:48px;height:48px;font-size:24px;border-radius:14px}
+.auth-logo span{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:24px;font-weight:700;letter-spacing:-0.02em;
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.auth-card h1{
+  font-size:26px;text-align:center;margin-bottom:6px;position:relative;
+}
+.auth-card .sub{
+  text-align:center;color:var(--text-muted);font-size:14px;
+  margin-bottom:28px;position:relative;
+}
+.auth-tabs{
+  display:flex;background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:12px;padding:4px;
+  margin-bottom:24px;position:relative;
+}
+.auth-tab{
+  flex:1;background:none;border:none;
+  color:var(--text-muted);padding:10px;
+  border-radius:9px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:700;
+  transition:.2s;
+}
+.auth-tab.active{
+  background:var(--grad-pink);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(255,77,141,0.3);
+}
+.auth-form{display:flex;flex-direction:column;gap:14px;position:relative}
+.auth-form input{
+  background:var(--glass);
+  border:1.5px solid var(--line);
+  color:var(--text);
+  padding:14px 16px;border-radius:12px;
+  font-family:inherit;font-size:15px;font-weight:500;
+  transition:.2s;
+}
+.auth-form input:focus{
+  outline:none;border-color:var(--pink-400);
+  box-shadow:0 0 0 4px rgba(255,77,141,0.12);
+}
+.auth-form input::placeholder{color:var(--text-dim)}
+.auth-submit{
+  background:var(--grad-pink);
+  color:#fff;border:none;
+  padding:15px;border-radius:12px;
+  font-family:inherit;font-size:15px;font-weight:700;
+  cursor:pointer;transition:.2s;
+  box-shadow:0 8px 22px rgba(255,77,141,0.3);
+  margin-top:4px;
+}
+.auth-submit:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,77,141,0.4)}
+.auth-submit:active{transform:translateY(0)}
+.auth-error{
+  background:rgba(237,29,109,0.1);
+  border:1px solid rgba(237,29,109,0.3);
+  color:#ff9ec0;
+  padding:12px 14px;border-radius:10px;
+  font-size:13px;font-weight:600;
+  display:none;
+}
+.auth-error.show{display:block}
+
+/* ============ HERO ============ */
+.hero{
+  background:linear-gradient(135deg,rgba(255,77,141,0.14),rgba(250,181,21,0.08) 60%,rgba(255,111,163,0.04));
+  border:1px solid var(--line-2);
+  border-radius:var(--radius-xl);
+  padding:36px 28px;
+  margin-bottom:24px;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-60%;left:-20%;
+  width:140%;height:240%;
+  background:radial-gradient(ellipse,rgba(255,77,141,0.18),transparent 55%);
+  filter:blur(50px);pointer-events:none;
+}
+.hero::after{
+  content:'✨';position:absolute;top:20px;right:24px;font-size:20px;
+  animation:sparkle 2.5s ease-in-out infinite;
+}
+@keyframes sparkle{
+  0%,100%{opacity:0.4;transform:scale(1) rotate(0)}
+  50%{opacity:1;transform:scale(1.2) rotate(15deg)}
+}
+.hero-greeting{
+  display:inline-block;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:12px;font-weight:700;
+  color:var(--pink-300);
+  text-transform:uppercase;letter-spacing:0.2em;
+  margin-bottom:10px;
+  padding:5px 14px;
+  background:rgba(255,77,141,0.1);
+  border:1px solid rgba(255,77,141,0.2);
+  border-radius:30px;
+  position:relative;
+}
+.hero h1{
+  font-size:clamp(28px,5vw,40px);font-weight:700;
+  letter-spacing:-0.03em;line-height:1.1;
+  margin-bottom:10px;position:relative;
+}
+.hero h1 .wave{display:inline-block;animation:wave 2s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{0%,100%{transform:rotate(0)}20%{transform:rotate(15deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(10deg)}}
+.hero p{
+  color:var(--text-2);font-size:15px;font-weight:500;
+  position:relative;
+}
+.hero .date-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:14px;
+  background:var(--glass-2);
+  border:1px solid var(--line-2);
+  padding:7px 16px;border-radius:30px;
+  font-size:13px;color:var(--text-muted);font-weight:600;
+  position:relative;
+}
+.hero .date-pill .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--pink-400);
+  box-shadow:0 0 8px var(--pink-400);
+}
+
+/* ============ CARDS ============ */
+.card{
+  background:rgba(46,24,34,0.5);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:24px;margin-bottom:18px;
+  transition:border-color .25s;
+}
+.card:hover{border-color:var(--line-2)}
+.card-title{
+  font-size:17px;font-weight:700;
+  letter-spacing:-0.02em;
+  margin-bottom:18px;
+  display:flex;align-items:center;gap:10px;
+  font-family:'Space Grotesk',sans-serif;
+}
+.card-title .ico{
+  width:32px;height:32px;
+  background:var(--glass-2);
+  border:1px solid var(--line-2);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;
+}
+.card-title .sub{
+  margin-left:auto;font-size:12px;color:var(--text-muted);
+  font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;
+  text-transform:none;letter-spacing:0;
+}
+
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+
+/* ============ STAT CARDS ============ */
+.stat{
+  background:rgba(46,24,34,0.5);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px 18px;
+  text-align:center;
+  transition:.25s;
+  position:relative;overflow:hidden;
+}
+.stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad-warm);
+  opacity:0;transition:.25s;
+}
+.stat:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.stat:hover::before{opacity:1}
+.stat .label{
+  font-size:11px;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:0.1em;
+  margin-bottom:8px;font-weight:700;
+}
+.stat .value{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:30px;font-weight:700;
+  letter-spacing:-0.03em;
+  color:var(--text);
+}
+.stat .value .unit{font-size:13px;color:var(--text-muted);font-weight:600}
+.stat .sub{
+  font-size:12px;margin-top:6px;color:var(--yellow-300);
+  font-weight:600;
+}
+.stat .sub.good{color:var(--yellow-300)}
+.stat .sub.warn{color:#ff9ec0}
+.stat .sub.danger{color:#ff6fa3}
+
+/* ============ BUTTONS ============ */
+.btn{
+  background:var(--grad-pink);
+  color:#fff;border:none;
+  padding:13px 24px;border-radius:12px;
+  cursor:pointer;
+  font-family:inherit;font-size:14.5px;font-weight:700;
+  letter-spacing:-0.01em;
+  transition:.2s;
+  box-shadow:0 8px 22px rgba(255,77,141,0.28);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,77,141,0.38)}
+.btn:active{transform:translateY(0)}
+.btn-yellow{
+  background:var(--grad-yellow);
+  color:#3d2433;
+  box-shadow:0 8px 22px rgba(250,181,21,0.28);
+}
+.btn-yellow:hover{box-shadow:0 12px 28px rgba(250,181,21,0.38)}
+.btn-outline{
+  background:transparent;
+  border:1.5px solid var(--line-2);
+  color:var(--text);
+  box-shadow:none;
+}
+.btn-outline:hover{border-color:var(--pink-400);background:var(--glass);box-shadow:none}
+.btn-ghost{
+  background:var(--glass-2);
+  border:1px solid var(--line-2);
+  color:var(--text);
+  box-shadow:none;
+}
+.btn-ghost:hover{background:var(--glass);border-color:var(--line-strong);box-shadow:none}
+.btn-sm{padding:9px 16px;font-size:13px;border-radius:10px}
+.btn-danger{
+  background:linear-gradient(135deg,#ff4d8d,#c90e5a);
+  color:#fff;
+}
+.btn-block{width:100%}
+
+/* ============ INPUTS ============ */
+input,select,textarea{
+  background:var(--glass);
+  border:1.5px solid var(--line);
+  color:var(--text);
+  padding:13px 15px;border-radius:11px;
+  font-family:inherit;font-size:14.5px;font-weight:500;
+  width:100%;transition:.2s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--pink-400);
+  box-shadow:0 0 0 4px rgba(255,77,141,0.1);
+}
+input::placeholder{color:var(--text-dim)}
+label{
+  display:block;font-size:11px;color:var(--text-muted);
+  margin-bottom:7px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.1em;
+}
+.field{margin-bottom:16px}
+.row{display:flex;gap:12px;align-items:flex-end}
+.row .field{flex:1;margin-bottom:0}
+
+/* ============ PROGRESS RING ============ */
+.ring-wrap{position:relative;width:180px;height:180px;margin:0 auto 18px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{stroke:rgba(255,255,255,0.05);stroke-width:14;fill:none}
+.ring-fg{
+  stroke:url(#ringGrad);
+  stroke-width:14;fill:none;stroke-linecap:round;
+  transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1);
+  filter:drop-shadow(0 0 10px rgba(255,77,141,0.5));
+}
+.ring-text{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);text-align:center;
+}
+.ring-pct{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:38px;font-weight:700;letter-spacing:-0.04em;
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.ring-lbl{
+  font-size:11px;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:0.12em;font-weight:700;
+}
+
+/* ============ WEIGHT ============ */
+.chart-wrap{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:14px;padding:18px;margin-top:14px;
+}
+.log{
+  max-height:300px;overflow-y:auto;border-radius:10px;
+}
+.log::-webkit-scrollbar{width:6px}
+.log::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+.log-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 14px;
+  border-bottom:1px solid var(--line);
+  font-size:14px;transition:.15s;gap:10px;
+}
+.log-item:last-child{border-bottom:none}
+.log-item:hover{background:var(--glass)}
+.log-item .w{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;font-size:17px;
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.log-item .d{color:var(--text-muted);font-size:12px;font-weight:600}
+.log-item .del{
+  background:var(--glass-2);
+  border:1px solid var(--line);
+  color:var(--text-muted);
+  cursor:pointer;font-size:14px;
+  padding:6px 10px;border-radius:8px;transition:.15s;
+}
+.log-item .del:hover{color:#ff6fa3;border-color:rgba(255,77,141,0.4);background:rgba(255,77,141,0.1)}
+
+/* ============ BODY TYPE / SELECTORS ============ */
+.selectors{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;margin-bottom:18px;
+}
+.selector{
+  background:var(--glass);
+  border:2px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 14px;
+  cursor:pointer;transition:.22s;
+  text-align:center;position:relative;overflow:hidden;
+}
+.selector:hover{border-color:var(--line-strong);transform:translateY(-3px)}
+.selector.selected{
+  border-color:var(--pink-400);
+  background:linear-gradient(135deg,rgba(255,77,141,0.1),rgba(250,181,21,0.05));
+}
+.selector.selected::after{
+  content:'✓';position:absolute;top:10px;right:10px;
+  background:var(--grad-pink);color:#fff;
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;
+  box-shadow:0 4px 10px rgba(255,77,141,0.4);
+}
+.selector .shape{font-size:40px;margin-bottom:8px;line-height:1}
+.selector .name{font-weight:700;font-size:14px;margin-bottom:4px;font-family:'Space Grotesk',sans-serif}
+.selector .desc{font-size:11.5px;color:var(--text-muted);line-height:1.45}
+
+.info-box{
+  background:linear-gradient(135deg,rgba(255,77,141,0.07),rgba(250,181,21,0.03));
+  border:1px solid var(--line-2);
+  border-radius:14px;padding:22px;margin-top:16px;
+}
+.info-box h3{
+  color:var(--pink-300);margin-bottom:10px;
+  font-size:13px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.1em;
+  font-family:'Space Grotesk',sans-serif;
+}
+.info-box p{font-size:14px;line-height:1.6;color:var(--text-2);margin-bottom:14px}
+.info-box ul{list-style:none;padding:0}
+.info-box li{
+  padding:7px 0;font-size:14px;color:var(--text);
+  display:flex;gap:10px;line-height:1.5;
+}
+.info-box li::before{
+  content:'';flex-shrink:0;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--grad-pink);
+  margin-top:8px;
+}
+
+/* ============ WORKOUT ============ */
+.workout-day{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px;margin-bottom:14px;
+  transition:.2s;
+}
+.workout-day.today{
+  border-color:rgba(255,77,141,0.3);
+  background:linear-gradient(135deg,rgba(255,77,141,0.08),rgba(250,181,21,0.03));
+  box-shadow:0 0 0 1px rgba(255,77,141,0.15),0 12px 32px rgba(255,77,141,0.08);
+}
+.day-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:14px;flex-wrap:wrap;gap:8px;
+}
+.day-name{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:19px;font-weight:700;letter-spacing:-0.02em;
+}
+.today-badge{
+  background:var(--grad-pink);
+  color:#fff;padding:4px 12px;border-radius:20px;
+  font-size:10.5px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.1em;
+  box-shadow:0 4px 10px rgba(255,77,141,0.3);
+}
+.day-focus{
+  font-size:13px;color:var(--text-muted);font-weight:600;
+  margin-bottom:14px;
+}
+.exercise{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 0;border-bottom:1px solid var(--line);gap:12px;
+}
+.exercise:last-child{border-bottom:none}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-weight:700;font-size:14.5px;font-family:'Space Grotesk',sans-serif;letter-spacing:-0.01em}
+.ex-detail{font-size:12.5px;color:var(--text-muted);margin-top:3px;font-weight:500}
+.ex-sets{
+  background:var(--glass-2);
+  border:1px solid var(--line-2);
+  padding:6px 11px;border-radius:9px;
+  font-size:11.5px;font-weight:700;white-space:nowrap;
+  color:var(--yellow-300);
+  font-family:'Space Grotesk',sans-serif;
+}
+.done-check{
+  width:32px;height:32px;border-radius:10px;
+  border:2px solid var(--line-2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:15px;transition:.2s;flex-shrink:0;
+  background:var(--glass);color:transparent;
+}
+.done-check:hover{border-color:var(--pink-400)}
+.done-check.done{
+  background:var(--grad-pink);
+  border-color:transparent;color:#fff;
+  box-shadow:0 4px 12px rgba(255,77,141,0.3);
+}
+
+/* ============ MEALS ============ */
+.macro-card{
+  background:linear-gradient(135deg,rgba(255,77,141,0.08),rgba(250,181,21,0.04));
+  border:1px solid var(--line-2);
+  border-radius:var(--radius);
+  padding:22px;margin-bottom:18px;
+}
+.macro-top{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:16px;flex-wrap:wrap;gap:10px;
+}
+.macro-top strong{font-size:16px;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.macro-cal{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:26px;font-weight:700;
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.macro-bar{
+  display:flex;height:12px;border-radius:6px;overflow:hidden;
+  margin:12px 0;background:var(--glass);gap:2px;
+}
+.macro-bar .p{background:linear-gradient(90deg,#3b9eff,#5eb3ff);transition:width .8s}
+.macro-bar .c{background:var(--grad-yellow);transition:width .8s}
+.macro-bar .f{background:linear-gradient(90deg,#00d4a8,#3bd4b8);transition:width .8s}
+.macro-legend{
+  display:flex;gap:16px;font-size:13px;flex-wrap:wrap;
+  font-weight:600;
+}
+.macro-legend span{display:flex;align-items:center;gap:7px;color:var(--text-2)}
+.macro-legend .dot{width:10px;height:10px;border-radius:3px}
+
+.meal-day{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px;margin-bottom:12px;
+}
+.meal-day .day-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:17px;font-weight:700;
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:8px;
+}
+.meal-day .day-cal{
+  font-size:12px;color:var(--text-muted);font-weight:700;
+  background:var(--glass-2);padding:5px 11px;border-radius:20px;
+  -webkit-text-fill-color:var(--text-muted);
+}
+.meal{padding:13px 0;border-bottom:1px solid var(--line)}
+.meal:last-child{border-bottom:none}
+.meal-name{
+  font-weight:800;color:var(--pink-300);font-size:12px;
+  margin-bottom:5px;text-transform:uppercase;letter-spacing:0.1em;
+  font-family:'Space Grotesk',sans-serif;
+}
+.meal-food{font-size:14.5px;color:var(--text);font-weight:500;line-height:1.5}
+.meal-info{
+  font-size:11.5px;color:var(--text-muted);margin-top:5px;
+  font-weight:600;font-family:'Space Grotesk',sans-serif;
+}
+
+/* ============ HEALTH ============ */
+.bmi-display{text-align:center;padding:22px 16px}
+.bmi-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:54px;font-weight:700;letter-spacing:-0.04em;
+  background:var(--grad-text);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.bmi-cat{
+  font-size:14px;margin-top:6px;
+  padding:5px 16px;border-radius:30px;display:inline-block;font-weight:700;
+}
+.cat-normal{background:rgba(0,212,168,0.12);color:#3bd4b8}
+.cat-over{background:rgba(250,181,21,0.12);color:var(--yellow-300)}
+.cat-under{background:rgba(59,158,255,0.12);color:#5eb3ff}
+.cat-obese{background:rgba(255,77,141,0.12);color:#ff9ec0}
+
+.hydration{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+.water-cup{
+  width:38px;height:48px;
+  border:2px solid rgba(59,158,255,0.25);
+  border-radius:7px;cursor:pointer;transition:.2s;
+  position:relative;overflow:hidden;
+  background:rgba(59,158,255,0.04);
+}
+.water-cup.filled{
+  background:linear-gradient(180deg,rgba(59,158,255,0.3),#3b9eff);
+  border-color:#3b9eff;
+  box-shadow:0 4px 10px rgba(59,158,255,0.3);
+}
+.water-cup.filled::after{
+  content:'💧';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);font-size:16px;
+}
+.water-cup:hover{transform:scale(1.08)}
+
+/* ============ CHECK-IN ============ */
+.checkin-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:11px;margin-bottom:18px;
+}
+.checkin-item{
+  background:var(--glass);
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:18px 12px;text-align:center;
+  cursor:pointer;transition:.22s;
+}
+.checkin-item:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.checkin-item.done{
+  border-color:var(--pink-400);
+  background:linear-gradient(135deg,rgba(255,77,141,0.1),rgba(250,181,21,0.04));
+}
+.ci-icon{font-size:28px;margin-bottom:6px;line-height:1}
+.ci-label{font-size:12.5px;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.ci-status{font-size:11px;color:var(--text-muted);margin-top:4px;font-weight:600}
+.checkin-item.done .ci-status{color:var(--pink-300)}
+
+.flame{
+  font-size:44px;text-align:center;
+  animation:flame 1.6s ease-in-out infinite alternate;
+}
+@keyframes flame{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.12) rotate(2deg)}}
+
+/* ============ SETTINGS ============ */
+.setting-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 0;border-bottom:1px solid var(--line);gap:16px;
+}
+.setting-row:last-child{border-bottom:none}
+.s-label{font-weight:700;font-size:14.5px;font-family:'Space Grotesk',sans-serif}
+.s-desc{font-size:12.5px;color:var(--text-muted);margin-top:3px;font-weight:500}
+
+/* ============ TIP ============ */
+.tip-card{
+  background:linear-gradient(135deg,rgba(250,181,21,0.08),rgba(255,77,141,0.04));
+  border:1px solid rgba(250,181,21,0.15);
+  border-radius:14px;padding:16px 18px;margin-top:14px;
+}
+.tip-label{
+  font-size:11px;color:var(--yellow-300);font-weight:800;
+  text-transform:uppercase;letter-spacing:0.12em;margin-bottom:7px;
+  display:flex;align-items:center;gap:6px;
+  font-family:'Space Grotesk',sans-serif;
+}
+.tip-text{font-size:13.5px;line-height:1.6;color:var(--text-2)}
+
+/* ============ EMPTY STATE ============ */
+.empty-state{text-align:center;padding:40px 18px;color:var(--text-muted)}
+.empty-state .emoji{font-size:46px;margin-bottom:12px;opacity:.5}
+.empty-state .text{font-size:14px;font-weight:500}
+
+/* ============ BADGE ============ */
+.badge{
+  display:inline-block;padding:4px 11px;border-radius:20px;
+  font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;
+  font-family:'Space Grotesk',sans-serif;
+}
+.badge-pink{background:rgba(255,77,141,0.15);color:var(--pink-300)}
+.badge-yellow{background:rgba(250,181,21,0.15);color:var(--yellow-300)}
+.badge-green{background:rgba(0,212,168,0.15);color:#3bd4b8}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(120px);
+  background:rgba(46,24,34,0.95);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--pink-400);
+  border-radius:14px;padding:13px 22px;
+  font-size:14px;font-weight:700;z-index:1000;
+  transition:.35s cubic-bezier(.2,.8,.2,1);opacity:0;
+  box-shadow:0 12px 32px rgba(255,77,141,0.2);
+  max-width:90vw;text-align:center;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ============ LOADER ============ */
+.loader-wrap{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;
+}
+.spinner{
+  width:42px;height:42px;
+  border:3.5px solid rgba(255,255,255,0.1);
+  border-top-color:var(--pink-400);
+  border-radius:50%;
+  animation:spin 0.9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{color:var(--text-muted);font-size:14px;font-weight:600}
+
+/* ============ FAB (mobile nav) ============ */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:12px;left:50%;
+  transform:translateX(-50%);
+  background:rgba(21,8,13,0.92);
+  backdrop-filter:blur(24px) saturate(160%);
+  border:1px solid var(--line-2);
+  border-radius:24px;
+  padding:8px;gap:4px;
+  z-index:60;
+  box-shadow:0 12px 32px rgba(0,0,0,0.4);
+  max-width:calc(100vw - 24px);
+  overflow-x:auto;scrollbar-width:none;
+}
+.bottom-nav::-webkit-scrollbar{display:none}
+
+/* ============ TAB CONTENT ============ */
+.tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--glass);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.tab-btn{
+  flex:1;background:none;border:none;
+  color:var(--text-muted);padding:9px 12px;border-radius:9px;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;transition:.2s;
+}
+.tab-btn.active{background:var(--grad-pink);color:#fff;box-shadow:0 4px 12px rgba(255,77,141,0.25)}
+.tab-pane{display:none;animation:pageIn .35s}
+.tab-pane.active{display:block}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:840px){
+  header{padding:12px 14px;gap:10px;max-width:100%}
+  nav{display:none}
+  .bottom-nav{display:flex}
+  main{padding:18px 14px 110px}
+  .card{padding:20px 18px}
+  .hero{padding:28px 20px}
+  .stat .value{font-size:26px}
+  .ring-wrap{width:160px;height:160px}
+  .ring-pct{font-size:34px}
+}
+@media(max-width:480px){
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+  .hero h1{font-size:26px}
+  .auth-card{padding:32px 22px}
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--line-strong)}
+
+/* ============ ANIMATIONS ============ */
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.slide-up{animation:slideUp .5s cubic-bezier(.2,.8,.2,1) both}
+
+/* ============ ADD MODAL ============ */
+.modal-bg{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(8px);
+  z-index:100;display:none;
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-bg.show{display:flex;animation:pageIn .25s}
+.modal{
+  background:rgba(46,24,34,0.95);
+  border:1px solid var(--line-2);
+  border-radius:var(--radius-lg);
+  padding:28px 24px;
+  max-width:460px;width:100%;
+  box-shadow:var(--shadow-md);
+  max-height:85vh;overflow-y:auto;
+}
+.modal h3{
+  font-size:18px;margin-bottom:16px;
+  font-family:'Space Grotesk',sans-serif;
+}
+.modal .close-btn{
+  float:right;background:none;border:none;
+  color:var(--text-muted);font-size:22px;cursor:pointer;
+  line-height:1;padding:0 4px;
+}
+.modal .close-btn:hover{color:var(--text)}
+
+/* Exercise picker */
+.ex-picker-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:11px;
+  background:var(--glass);border:1px solid var(--line);
+  margin-bottom:8px;cursor:pointer;transition:.18s;
+}
+.ex-picker-item:hover{border-color:var(--line-strong);background:var(--glass-2)}
+.ex-picker-item .ep-name{font-weight:700;font-size:14px;font-family:'Space Grotesk',sans-serif}
+.ex-picker-item .ep-detail{font-size:12px;color:var(--text-muted);margin-top:2px}
+.ex-picker-item.selected{border-color:var(--pink-400);background:rgba(255,77,141,0.05)}
+
+/* Meal picker */
+.meal-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.meal-pick{
+  background:var(--glass);border:2px solid var(--line);
+  border-radius:12px;padding:14px 12px;cursor:pointer;transition:.18s;
+  text-align:center;
+}
+.meal-pick:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.meal-pick.selected{border-color:var(--yellow-400);background:rgba(250,181,21,0.06)}
+.meal-pick .mp-icon{font-size:28px;margin-bottom:6px}
+.meal-pick .mp-name{font-weight:700;font-size:12.5px;font-family:'Space Grotesk',sans-serif;line-height:1.3}
+.meal-pick .mp-info{font-size:10.5px;color:var(--text-muted);margin-top:4px;font-weight:600}
+
+/* Delete all confirmation */
+.confirm-box{display:flex;gap:10px;margin-top:14px}
+
+/* Profile dropdown */
+.profile-menu{
+  position:absolute;top:54px;right:14px;
+  background:rgba(46,24,34,0.98);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--line-2);
+  border-radius:14px;padding:8px;
+  min-width:200px;z-index:80;
+  box-shadow:var(--shadow-md);
+  display:none;
+}
+.profile-menu.show{display:block;animation:pageIn .2s}
+.profile-menu .pm-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:9px;
+  cursor:pointer;font-size:14px;font-weight:600;
+  color:var(--text-2);transition:.15s;
+}
+.profile-menu .pm-item:hover{background:var(--glass-2);color:var(--text)}
+.profile-menu .pm-item.danger:hover{background:rgba(255,77,141,0.1);color:#ff9ec0}
+.profile-menu .pm-header{
+  padding:10px 12px;border-bottom:1px solid var(--line);
+  margin-bottom:4px;
+}
+.profile-menu .pm-header .pm-name{font-weight:700;font-size:14px;font-family:'Space Grotesk',sans-serif}
+.profile-menu .pm-header .pm-email{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+/* Section header */
+.section-h{
+  font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.12em;
+  color:var(--text-muted);margin:24px 0 14px;
+  font-family:'Space Grotesk',sans-serif;
+}
+.section-h:first-child{margin-top:0}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- ============ LOADER ============ -->
+<div id="loader" class="loader-wrap">
+  <div class="spinner"></div>
+  <div class="loader-text">Načítám…</div>
+</div>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark">🏋️</div>
+      <span>FitLife</span>
+    </div>
+    <h1>Vítej, <span class="gradient-text">Blanko!</span> 🌸</h1>
+    <p class="sub">Tvoje cesta k vysněné postavě začíná tady</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-mode="signin" onclick="switchAuthMode('signin')">Přihlášení</button>
+      <button class="auth-tab" data-mode="signup" onclick="switchAuthMode('signup')">Registrace</button>
+    </div>
+    <form class="auth-form" onsubmit="handleAuth(event)">
+      <input type="email" id="authEmail" placeholder="email@example.com" required autocomplete="email">
+      <input type="password" id="authPassword" placeholder="heslo (min. 6 znaků)" required minlength="6" autocomplete="current-password">
+      <div class="auth-error" id="authError"></div>
+      <button type="submit" class="auth-submit" id="authSubmit">Přihlásit se</button>
+    </form>
+    <p style="text-align:center;margin-top:18px;font-size:12px;color:var(--text-muted);font-weight:500">
+      Tvoje data jsou chráněná a soukromá.<br>Sync napříč všemi tvými zařízeními. 🔒
+    </p>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="mainApp" style="display:none">
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🏋️</div>
+    <span class="logo-text">FitLife</span>
+  </div>
+  <nav id="nav">
+    <button class="nav-btn active" data-page="dashboard"><span class="ico">📊</span>Přehled</button>
+    <button class="nav-btn" data-page="weight"><span class="ico">⚖️</span>Váha</button>
+    <button class="nav-btn" data-page="bodytype"><span class="ico">💪</span>Postava</button>
+    <button class="nav-btn" data-page="workout"><span class="ico">🏃</span>Trénink</button>
+    <button class="nav-btn" data-page="meals"><span class="ico">🍽️</span>Jídelníček</button>
+    <button class="nav-btn" data-page="health"><span class="ico">❤️</span>Zdraví</button>
+    <button class="nav-btn" data-page="checkin"><span class="ico">✅</span>Check-in</button>
+    <button class="nav-btn" data-page="settings"><span class="ico">⚙️</span>Nastavení</button>
+  </nav>
+  <div class="header-right">
+    <div class="streak-badge" id="streakBadge">🔥 0</div>
+    <button class="avatar-btn" id="avatarBtn" onclick="toggleProfileMenu(event)">B</button>
+    <div class="profile-menu" id="profileMenu">
+      <div class="pm-header">
+        <div class="pm-name" id="pmName">Blanka</div>
+        <div class="pm-email" id="pmEmail">—</div>
+      </div>
+      <div class="pm-item" onclick="goTo('settings');toggleProfileMenu()">
+        <span>⚙️</span> Nastavení
+      </div>
+      <div class="pm-item danger" onclick="signOut()">
+        <span>🚪</span> Odhlásit se
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-page="dashboard"><span class="ico">📊</span></button>
+  <button class="nav-btn" data-page="weight"><span class="ico">⚖️</span></button>
+  <button class="nav-btn" data-page="bodytype"><span class="ico">💪</span></button>
+  <button class="nav-btn" data-page="workout"><span class="ico">🏃</span></button>
+  <button class="nav-btn" data-page="meals"><span class="ico">🍽️</span></button>
+  <button class="nav-btn" data-page="health"><span class="ico">❤️</span></button>
+  <button class="nav-btn" data-page="checkin"><span class="ico">✅</span></button>
+  <button class="nav-btn" data-page="settings"><span class="ico">⚙️</span></button>
+</div>
+
+<main>
+
+<!-- ============ DASHBOARD ============ -->
+<section class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-greeting">✨ AHOJ BLANI! ✨</div>
+    <h1>Tvoje cesta k vysněné postavě <span class="wave">👋</span></h1>
+    <p>Každý den blíž k cíli. Jsi úžasná, že to děláš!</p>
+    <div class="date-pill"><span class="dot"></span><span id="todayDate"></span></div>
+  </div>
+
+  <div class="grid grid-4" style="margin-bottom:18px">
+    <div class="stat">
+      <div class="label">Aktuální váha</div>
+      <div class="value" id="dashCurrentWeight">—<span class="unit"> kg</span></div>
+      <div class="sub" id="dashWeightChange">—</div>
+    </div>
+    <div class="stat">
+      <div class="label">Cílová váha</div>
+      <div class="value" id="dashGoalWeight">55<span class="unit"> kg</span></div>
+      <div class="sub" id="dashWeightToGo">—</div>
+    </div>
+    <div class="stat">
+      <div class="label">BMI</div>
+      <div class="value" id="dashBMI">—</div>
+      <div class="sub" id="dashBMICat">—</div>
+    </div>
+    <div class="stat">
+      <div class="label">Denní kalorie</div>
+      <div class="value" id="dashCalories">—<span class="unit"> kcal</span></div>
+      <div class="sub">redukční cíl</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title"><span class="ico">🎯</span> Pokrok k cíli</div>
+      <div class="ring-wrap">
+        <svg width="180" height="180">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff4d8d"/>
+              <stop offset="100%" stop-color="#ffd24d"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="90" cy="90" r="78"/>
+          <circle class="ring-fg" id="progressRing" cx="90" cy="90" r="78" stroke-dasharray="490" stroke-dashoffset="490"/>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-pct" id="progressPct">0%</div>
+          <div class="ring-lbl">k cíli</div>
+        </div>
+      </div>
+      <p style="text-align:center;color:var(--text-muted);font-size:13.5px;font-weight:500" id="progressText">Začni zadáním aktuální váhy</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ico">📋</span> Dnešní check-in</div>
+      <div id="todayCheckinSummary">
+        <div class="empty-state">
+          <div class="emoji">📋</div>
+          <div class="text">Otevři Check-in<br>a zaznamenej svůj den</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">📈</span> Tvoje křivka váhy</div>
+    <div class="chart-wrap" style="border:none;background:var(--glass);margin-top:0">
+      <canvas id="dashChart" height="80"></canvas>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-label">💡 Tip dne</div>
+    <div class="tip-text" id="tipOfDay">Načítání tipu…</div>
+  </div>
+</section>
+
+<!-- ============ WEIGHT ============ -->
+<section class="page" id="page-weight">
+  <div class="card">
+    <div class="card-title"><span class="ico">⚖️</span> Záznam váhy</div>
+    <p style="color:var(--text-muted);margin-bottom:18px;font-size:13.5px;line-height:1.6">
+      Zadávej váhu pravidelně — ideálně <strong style="color:var(--text-2)">ráno nalačno</strong>, po použití toalety.
+      Váha se přirozeně mění během dne (1-2 kg), proto je důležité měřit se ve stejnou dobu.
+    </p>
+    <form class="row" onsubmit="event.preventDefault();addWeight()">
+      <div class="field">
+        <label>Aktuální váha (kg)</label>
+        <input type="number" id="weightInput" step="0.1" placeholder="např. 62.5">
+      </div>
+      <button type="submit" class="btn">+ Zapsat</button>
+    </form>
+    <div class="chart-wrap"><canvas id="weightChart" height="100"></canvas></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title"><span class="ico">📊</span> Statistiky</div>
+      <div class="grid grid-2">
+        <div class="stat">
+          <div class="label">Start</div>
+          <div class="value" id="statStart" style="font-size:22px">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Aktuálně</div>
+          <div class="value" id="statCurrent" style="font-size:22px">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Ztraceno</div>
+          <div class="value" id="statLost" style="font-size:22px">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Průměr/týden</div>
+          <div class="value" id="statRate" style="font-size:22px">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="ico">📝</span> Historie
+        <span class="sub" id="weightLogCount"></span>
+      </div>
+      <div class="log" id="weightLog">
+        <div class="empty-state">
+          <div class="emoji">📊</div>
+          <div class="text">Zatím žádné záznamy.<br>Zapiš svou první váhu!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BODY TYPE ============ -->
+<section class="page" id="page-bodytype">
+  <div class="card">
+    <div class="card-title"><span class="ico">💪</span> Tvůj typ postavy</div>
+    <p style="color:var(--text-muted);margin-bottom:18px;font-size:13.5px;line-height:1.6">
+      Každý typ postavy má jiné rozložení tuku a svalů. Vyber ten, který nejlépe popisuje tvé tělo.
+    </p>
+    <div class="selectors" id="bodyTypes"></div>
+    <div id="bodyTypeInfo" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🎯</span> Tvar, jaký chceš mít</div>
+    <p style="color:var(--text-muted);margin-bottom:18px;font-size:13.5px;line-height:1.6">
+      Vyber si cílový tvar postavy. Podle toho upravíme focus tréninku.
+      <strong style="color:var(--text-2)">Tohle je tvůj sen — vyber to, co TI vyhovuje!</strong>
+    </p>
+    <div class="selectors" id="goalShapes"></div>
+    <div id="goalShapeInfo" style="display:none"></div>
+  </div>
+</section>
+
+<!-- ============ WORKOUT ============ -->
+<section class="page" id="page-workout">
+  <div class="card">
+    <div class="card-title">
+      <span class="ico">🏃‍♀️</span> Týdenní plán
+      <span class="sub">7 dní</span>
+    </div>
+    <p style="color:var(--text-muted);margin-bottom:18px;font-size:13.5px;line-height:1.6">
+      Plán je sestaven pro <strong style="color:var(--text-2)">rysování a tonizaci</strong> — ne pro objem.
+      Odškrtávej si cviky podle toho, jak je dokončíš.
+    </p>
+    <div id="workoutPlan"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🔥</span> Cardio blok</div>
+    <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:14px;line-height:1.6">
+      Po silovém tréninku nebo jako samostatnou jednotku. Vyber si jednu z možností:
+    </p>
+    <div class="grid grid-3">
+      <div class="stat">
+        <div class="label">🚶 Chůze</div>
+        <div class="value" style="font-size:20px">30-45<span class="unit"> min</span></div>
+        <div class="sub">rychlý tempo</div>
+      </div>
+      <div class="stat">
+        <div class="label">🏃 Běh</div>
+        <div class="value" style="font-size:20px">20-30<span class="unit"> min</span></div>
+        <div class="sub">střední intenzita</div>
+      </div>
+      <div class="stat">
+        <div class="label">⚡ HIIT</div>
+        <div class="value" style="font-size:20px">15-20<span class="unit"> min</span></div>
+        <div class="sub">maximální efekt</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEALS ============ -->
+<section class="page" id="page-meals">
+  <div class="card">
+    <div class="card-title"><span class="ico">🍽️</span> Jídelní plán</div>
+    <p style="color:var(--text-muted);margin-bottom:18px;font-size:13.5px;line-height:1.6">
+      Plán pro <strong style="color:var(--text-2)">redukci tuku při zachování svalů</strong>.
+      Dostatek bílkovin, komplexní sacharidy, zdravé tuky. Uprav si konkrétní jídla podle chuti.
+    </p>
+
+    <div class="macro-card">
+      <div class="macro-top">
+        <strong>🎯 Denní cíl</strong>
+        <span class="macro-cal" id="mealDailyCal">— kcal</span>
+      </div>
+      <div class="macro-bar">
+        <div class="p" id="barP" style="width:30%"></div>
+        <div class="c" id="barC" style="width:40%"></div>
+        <div class="f" id="barF" style="width:30%"></div>
+      </div>
+      <div class="macro-legend">
+        <span><span class="dot" style="background:linear-gradient(90deg,#3b9eff,#5eb3ff)"></span> Bílkoviny <strong id="legP" style="color:var(--text)">—g</strong> (30%)</span>
+        <span><span class="dot" style="background:var(--grad-yellow)"></span> Sacharidy <strong id="legC" style="color:var(--text)">—g</strong> (40%)</span>
+        <span><span class="dot" style="background:linear-gradient(90deg,#00d4a8,#3bd4b8)"></span> Tuky <strong id="legF" style="color:var(--text)">—g</strong> (30%)</span>
+      </div>
+    </div>
+
+    <div id="mealPlan"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🥗</span> Pravidla jídelníčku</div>
+    <div class="grid grid-2">
+      <div>
+        <div class="badge badge-green" style="margin-bottom:10px">✅ Doporučeno</div>
+        <div class="info-box" style="margin-top:0">
+          <ul>
+            <li>5-6 malých jídel denně</li>
+            <li>Bílkoviny v každém hlavním jídle</li>
+            <li>Zelenina minimálně 2x denně</li>
+            <li>Pitný režim 2-2.5 litru vody</li>
+            <li>Komplexní sacharidy (rýže, quinoa, oves)</li>
+            <li>Zdravé tuky (olivový olej, ořechy, avokádo)</li>
+            <li>Vaření vařením, pečením, grilováním</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="badge badge-pink" style="margin-bottom:10px">❌ Vyhýbat se</div>
+        <div class="info-box" style="margin-top:0">
+          <ul>
+            <li>Rafinovaný cukr a sladkosti</li>
+            <li>Bílý chléb, pečivo</li>
+            <li>Smažená jídla</li>
+            <li>Slazené nápoje, džusy</li>
+            <li>Průmyslově zpracované potraviny</li>
+            <li>Fast food</li>
+            <li>Alkohol (zpomaluje redukci)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-label">💡 Klíč k úspěchu</div>
+    <div class="tip-text">
+      Nejdůležitější je <strong style="color:var(--text)">kalorický deficit</strong> — jez o 300-500 kcal méně než spotřebuješ.
+      Ale nikdy nejíš pod 1200 kcal! Kvalita jídla &gt; kvantita. 80 % čistá strava, 20 % oddech.
+    </div>
+  </div>
+</section>
+
+<!-- ============ HEALTH ============ -->
+<section class="page" id="page-health">
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title"><span class="ico">❤️</span> BMI & kategorie</div>
+      <div class="bmi-display">
+        <div class="bmi-num" id="healthBMI">—</div>
+        <div class="bmi-cat cat-normal" id="healthBMICat">Zadej výšku a váhu</div>
+      </div>
+      <div style="margin-top:12px;font-size:11.5px;color:var(--text-muted);text-align:center;line-height:1.6">
+        &lt;18.5 podváha • 18.5-24.9 normál • 25-29.9 nadváha • 30+ obezita
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ico">💧</span> Hydratace</div>
+      <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:6px;line-height:1.6">
+        Cíl: <strong style="color:var(--text-2)" id="waterGoal">2.5</strong> litru denně.
+      </p>
+      <div class="hydration" id="hydrationTracker"></div>
+      <p style="text-align:center;margin-top:14px;font-size:13.5px;font-weight:700">
+        <span id="waterCount" style="color:#5eb3ff">0</span> / 10 sklenic (250ml)
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🩺</span> Zdravotní ukazatele</div>
+    <div class="grid grid-3">
+      <div class="stat">
+        <div class="label">Bazální metabolismus</div>
+        <div class="value" id="healthBMR" style="font-size:22px">—<span class="unit"> kcal</span></div>
+        <div class="sub">klidový spánek</div>
+      </div>
+      <div class="stat">
+        <div class="label">TDEE (celkový)</div>
+        <div class="value" id="healthTDEE" style="font-size:22px">—<span class="unit"> kcal</span></div>
+        <div class="sub">denní spotřeba</div>
+      </div>
+      <div class="stat">
+        <div class="label">Ideální váha</div>
+        <div class="value" id="healthIdeal" style="font-size:22px">—<span class="unit"> kg</span></div>
+        <div class="sub">BMI 22</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">📏</span> Tělesné míry</div>
+    <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:16px;line-height:1.6">
+      Zapiš si své míry pro sledování pokroku. Měř se jednou týdně, ráno nalačno.
+    </p>
+    <div class="grid grid-4">
+      <div class="field">
+        <label>Pás (cm)</label>
+        <input type="number" id="measureWaist" step="0.5" placeholder="např. 75">
+      </div>
+      <div class="field">
+        <label>Boky (cm)</label>
+        <input type="number" id="measureHips" step="0.5" placeholder="např. 95">
+      </div>
+      <div class="field">
+        <label>Stehno (cm)</label>
+        <input type="number" id="measureThigh" step="0.5" placeholder="např. 55">
+      </div>
+      <div class="field">
+        <label>Paže (cm)</label>
+        <input type="number" id="measureArm" step="0.5" placeholder="např. 28">
+      </div>
+    </div>
+    <button class="btn btn-sm" onclick="saveMeasures()">Uložit míry</button>
+    <div id="measuresLog" style="margin-top:16px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">😴</span> Spánek & regenerace</div>
+    <div class="grid grid-3">
+      <div class="stat">
+        <div class="label">Cíl spánku</div>
+        <div class="value" style="font-size:22px">7-9<span class="unit"> h</span></div>
+        <div class="sub">pro regeneraci</div>
+      </div>
+      <div class="stat">
+        <div class="label">Poslední jídlo</div>
+        <div class="value" style="font-size:22px">2-3<span class="unit"> h</span></div>
+        <div class="sub">před spaním</div>
+      </div>
+      <div class="stat">
+        <div class="label">Rest day</div>
+        <div class="value" style="font-size:22px">1-2<span class="unit"> dny</span></div>
+        <div class="sub">týdně</div>
+      </div>
+    </div>
+    <div class="tip-card" style="margin-top:16px">
+      <div class="tip-label">💤 Proč je spánek klíčový</div>
+      <div class="tip-text">
+        Během spánku se tělo regeneruje a tvoří svalovou hmotu. Nedostatek spánku zvyšuje hlad (ghrelin)
+        a snižuje sytost (leptin). Zvyšuje kortizol — stresový hormon, který podporuje ukládání tuku na břiše.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHECK-IN ============ -->
+<section class="page" id="page-checkin">
+  <div class="card">
+    <div class="card-title"><span class="ico">✅</span> Denní check-in</div>
+    <p style="color:var(--text-muted);margin-bottom:18px;font-size:13.5px;line-height:1.6">
+      Každý den si odškrtni, co se ti povedlo. Sledování návyků je klíčem k úspěchu.
+      <br>Datum: <strong style="color:var(--text-2)" id="checkinDate"></strong>
+    </p>
+    <div class="checkin-grid" id="checkinItems"></div>
+    <button class="btn" onclick="saveCheckin()">Uložit check-in</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🔥</span> Streak & historie</div>
+    <div class="grid grid-3" style="margin-bottom:20px">
+      <div class="stat">
+        <div class="label">Aktuální streak</div>
+        <div class="flame">🔥</div>
+        <div class="value" id="streakDisplay" style="font-size:26px;margin-top:4px">0 dní</div>
+        <div class="sub">po sobě jdoucí</div>
+      </div>
+      <div class="stat">
+        <div class="label">Celkem check-in</div>
+        <div class="value" id="totalCheckins" style="font-size:30px">0</div>
+        <div class="sub">dní</div>
+      </div>
+      <div class="stat">
+        <div class="label">Tento týden</div>
+        <div class="value" id="weekCheckins" style="font-size:30px">0/7</div>
+        <div class="sub">denní check-in</div>
+      </div>
+    </div>
+    <div id="checkinHistory"></div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="page" id="page-settings">
+  <div class="card">
+    <div class="card-title"><span class="ico">⚙️</span> Osobní údaje</div>
+    <p style="color:var(--text-muted);margin-bottom:20px;font-size:13.5px;line-height:1.6">
+      Tady si můžeš nastavit všechno podle sebe — <strong style="color:var(--text-2)">včetně cílové váhy!</strong>
+      Cíl je tvůj, nastav si ho tak, jak je příjemné tobě.
+    </p>
+    <div class="grid grid-2">
+      <div class="field">
+        <label>Jméno</label>
+        <input type="text" id="setName" placeholder="Tvé jméno" value="Blanka">
+      </div>
+      <div class="field">
+        <label>Věk</label>
+        <input type="number" id="setAge" placeholder="např. 25">
+      </div>
+      <div class="field">
+        <label>Výška (cm)</label>
+        <input type="number" id="setHeight" placeholder="např. 168" value="168">
+      </div>
+      <div class="field">
+        <label>Startovní váha (kg)</label>
+        <input type="number" id="setStartWeight" step="0.1" placeholder="např. 63" value="63">
+      </div>
+      <div class="field">
+        <label>🎯 Cílová váha (kg) — nastav si sama!</label>
+        <input type="number" id="setGoalWeight" step="0.1" placeholder="např. 55" value="55">
+      </div>
+      <div class="field">
+        <label>Aktivita</label>
+        <select id="setActivity">
+          <option value="1.2">Sedavý (kancelář, bez cvičení)</option>
+          <option value="1.375">Lehká (cvičení 1-3x/týden)</option>
+          <option value="1.55" selected>Mírná (cvičení 3-5x/týden)</option>
+          <option value="1.725">Vysoká (cvičení 6-7x/týden)</option>
+          <option value="1.9">Extrémní (fyzická práce + cvičení)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="saveSettings()">Uložit nastavení</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">💾</span> Data & záloha</div>
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Export dat</div>
+        <div class="s-desc">Stáhni všechna data jako JSON soubor</div>
+      </div>
+      <button class="btn btn-sm" onclick="exportData()">Export</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Import dat</div>
+        <div class="s-desc">Načti data z JSON souboru</div>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-sm btn-outline" onclick="document.getElementById('importFile').click()">Import</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Smazat všechna data</div>
+        <div class="s-desc">Smaže váhu, míry, check-iny — tato akce je nevratná!</div>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="resetData()">Reset</button>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- ============ FIREBASE ============ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signOut as fbSignOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, getDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAy3A4qE5T1v9k_Kje2Hy_ni_GzzJ6EeBw",
+  authDomain: "fitness-blanka.firebaseapp.com",
+  projectId: "fitness-blanka",
+  storageBucket: "fitness-blanka.firebasestorage.app",
+  messagingSenderId: "495419003187",
+  appId: "1:495419003187:web:8ecbdff6ecd62a11936e46"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window._fb = {
+  auth, db,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  fbSignOut, onAuthStateChanged,
+  doc, setDoc, getDoc, onSnapshot
+};
+window.dispatchEvent(new Event('firebaseReady'));
+</script>
+
+<script>
+// ============ DATA ============
+const DEFAULT_DATA = {
+  settings:{name:'Blanka',age:25,height:168,startWeight:63,goalWeight:55,activity:1.55,bodyType:null,goalShape:null},
+  weights:[],
+  measures:[],
+  checkins:{},
+  hydration:{},
+  workoutProgress:{}
+};
+
+let DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+let USER = null;
+let weightChart=null, dashChart=null;
+let unsubSync = null;
+
+// ============ TOAST ============
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ============ AUTH ============
+let authMode='signin';
+function switchAuthMode(mode){
+  authMode=mode;
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.auth-tab[data-mode="${mode}"]`).classList.add('active');
+  document.getElementById('authSubmit').textContent = mode==='signin'?'Přihlásit se':'Vytvořit účet';
+  document.getElementById('authError').classList.remove('show');
+}
+window.switchAuthMode = switchAuthMode;
+
+function handleAuth(e){
+  e.preventDefault();
+  const email=document.getElementById('authEmail').value.trim();
+  const pass=document.getElementById('authPassword').value;
+  const errEl=document.getElementById('authError');
+  errEl.classList.remove('show');
+
+  const op = authMode==='signin'
+    ? window._fb.signInWithEmailAndPassword(window._fb.auth, email, pass)
+    : window._fb.createUserWithEmailAndPassword(window._fb.auth, email, pass);
+
+  op.then(cred=>{
+    // If new user, create default doc
+    if(authMode==='signup'){
+      return window._fb.setDoc(
+        window._fb.doc(window._fb.db, 'users', cred.user.uid),
+        JSON.parse(JSON.stringify(DEFAULT_DATA))
+      );
+    }
+  }).catch(err=>{
+    let msg = err.code||err.message;
+    if(msg.includes('invalid-credential')) msg='Špatný email nebo heslo.';
+    else if(msg.includes('email-already-in-use')) msg='Tento email už je registrovaný. Zkus se přihlásit.';
+    else if(msg.includes('weak-password')) msg='Heslo musí mít min. 6 znaků.';
+    else if(msg.includes('invalid-email')) msg='Neplatný email.';
+    else if(msg.includes('too-many-requests')) msg='Příliš mnoho pokusů. Zkus to za chvíli.';
+    errEl.textContent = msg;
+    errEl.classList.add('show');
+  });
+}
+window.handleAuth = handleAuth;
+
+function signOut(){
+  window._fb.fbSignOut(window._fb.auth).then(()=>{
+    toggleProfileMenu();
+    toast('Odhlášeno 👋');
+  });
+}
+window.signOut = signOut;
+
+function toggleProfileMenu(e){
+  if(e) e.stopPropagation();
+  document.getElementById('profileMenu').classList.toggle('show');
+}
+window.toggleProfileMenu = toggleProfileMenu;
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#profileMenu')&&!e.target.closest('#avatarBtn')){
+    document.getElementById('profileMenu').classList.remove('show');
+  }
+});
+
+// ============ NAV ============
+function goTo(page){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll(`[data-page="${page}"]`).forEach(b=>b.classList.add('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='weight') renderWeightPage();
+  if(page==='dashboard') renderDashboard();
+  if(page==='health') renderHealth();
+  if(page==='checkin') renderCheckin();
+  if(page==='bodytype') renderBodyTypes();
+  if(page==='meals') renderMeals();
+  if(page==='workout') renderWorkout();
+  if(page==='settings') renderSettings();
+}
+window.goTo = goTo;
+
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.nav-btn');
+  if(btn&&btn.dataset.page) goTo(btn.dataset.page);
+});
+
+// ============ SYNC ============
+async function pushToCloud(){
+  if(!USER) return;
+  try{
+    await window._fb.setDoc(
+      window._fb.doc(window._fb.db, 'users', USER.uid),
+      DATA
+    );
+  }catch(e){ console.warn('Sync error:',e); }
+}
+function saveData(){
+  // saveData just triggers cloud sync; data is kept in memory
+  if(USER) pushToCloud();
+}
+
+// ============ CALC ============
+function calcBMI(w,h){ if(!w||!h) return null; return w/((h/100)**2); }
+function bmiCat(bmi){
+  if(!bmi) return {txt:'—',cls:'cat-normal'};
+  if(bmi<18.5) return {txt:'Podváha',cls:'cat-under'};
+  if(bmi<25) return {txt:'Normál',cls:'cat-normal'};
+  if(bmi<30) return {txt:'Nadváha',cls:'cat-over'};
+  return {txt:'Obezita',cls:'cat-obese'};
+}
+function calcBMR(w,h,age){
+  if(!w||!h||!age) return null;
+  return Math.round(10*w + 6.25*h - 5*age - 161);
+}
+function calcTDEE(bmr,act){ return bmr?Math.round(bmr*act):null; }
+function calcTargetCal(tdee){ if(!tdee) return null; return Math.max(1200, tdee-400); }
+function calcMacros(cal,w){
+  if(!cal) return null;
+  const p=Math.round(w*1.8), f=Math.round(w*0.8);
+  const pCal=p*4, fCal=f*9, cCal=cal-pCal-fCal;
+  const c=Math.round(cCal/4);
+  return {p,f,c,pPct:Math.round(pCal/cal*100),cPct:Math.round(cCal/cal*100),fPct:Math.round(fCal/cal*100)};
+}
+
+// ============ WEIGHT ============
+function addWeight(){
+  const input=document.getElementById('weightInput');
+  const w=parseFloat(input.value);
+  if(!w||w<30||w>200){ toast('Zadej platnou váhu (30-200 kg)'); return; }
+  const today=new Date().toISOString().split('T')[0];
+  DATA.weights=DATA.weights.filter(e=>e.date!==today);
+  DATA.weights.push({date:today,weight:w});
+  DATA.weights.sort((a,b)=>a.date.localeCompare(b.date));
+  saveData(); input.value='';
+  toast('Váha zapsána! 🎉');
+  renderWeightPage(); renderDashboard();
+}
+window.addWeight = addWeight;
+
+function deleteWeight(date){
+  if(!confirm('Smazat záznam?')) return;
+  DATA.weights=DATA.weights.filter(e=>e.date!==date);
+  saveData(); renderWeightPage(); renderDashboard();
+  toast('Záznam smazán');
+}
+window.deleteWeight = deleteWeight;
+
+function renderWeightPage(){
+  const W=DATA.weights;
+  const cur=W.length?W[W.length-1].weight:DATA.settings.startWeight;
+  const start=DATA.settings.startWeight;
+
+  document.getElementById('statStart').innerHTML=start+'<span class="unit"> kg</span>';
+  document.getElementById('statCurrent').innerHTML=(cur||'—')+'<span class="unit"> kg</span>';
+  const lost=start-cur;
+  document.getElementById('statLost').innerHTML=(lost>0?'-':'')+(lost||0).toFixed(1)+'<span class="unit"> kg</span>';
+
+  if(W.length>=2){
+    const days=(new Date(W[W.length-1].date)-new Date(W[0].date))/86400000;
+    const weeks=days/7;
+    const rate=weeks>0?(lost/weeks).toFixed(2):0;
+    document.getElementById('statRate').innerHTML=rate+'<span class="unit"> kg</span>';
+  }else{
+    document.getElementById('statRate').innerHTML='—';
+  }
+
+  document.getElementById('weightLogCount').textContent = W.length?`${W.length} záznamů`:'';
+
+  const log=document.getElementById('weightLog');
+  if(W.length===0){
+    log.innerHTML='<div class="empty-state"><div class="emoji">📊</div><div class="text">Zatím žádné záznamy.<br>Zapiš svou první váhu!</div></div>';
+  }else{
+    log.innerHTML=[...W].reverse().map(e=>
+      `<div class="log-item">
+        <span class="w">${e.weight} kg</span>
+        <span class="d">${formatDate(e.date)}</span>
+        <button class="del" onclick="deleteWeight('${e.date}')">🗑️</button>
+      </div>`).join('');
+  }
+
+  if(weightChart) weightChart.destroy();
+  if(W.length>0){
+    const ctx=document.getElementById('weightChart').getContext('2d');
+    const grad=ctx.createLinearGradient(0,0,0,200);
+    grad.addColorStop(0,'rgba(255,77,141,0.3)');
+    grad.addColorStop(1,'rgba(255,77,141,0)');
+    weightChart=new Chart(ctx,{
+      type:'line',
+      data:{
+        labels:W.map(e=>formatDate(e.date)),
+        datasets:[
+          {label:'Váha (kg)',data:W.map(e=>e.weight),borderColor:'#ff4d8d',backgroundColor:grad,fill:true,tension:0.35,pointRadius:5,pointBackgroundColor:'#ff4d8d',pointBorderColor:'#fff',pointBorderWidth:2,borderWidth:3},
+          {label:'Cíl',data:W.map(()=>DATA.settings.goalWeight),borderColor:'#ffd24d',borderDash:[8,4],pointRadius:0,fill:false,borderWidth:2}
+        ]
+      },
+      options:{
+        responsive:true,
+        plugins:{legend:{labels:{color:'#e8d5dc',font:{family:'Plus Jakarta Sans',weight:600,size:12}}}},
+        scales:{
+          x:{ticks:{color:'#a08894',font:{family:'Plus Jakarta Sans',size:11}},grid:{color:'rgba(255,255,255,0.03)'}},
+          y:{ticks:{color:'#a08894',font:{family:'Plus Jakarta Sans',size:11}},grid:{color:'rgba(255,255,255,0.03)'}}
+        }
+      }
+    });
+  }
+}
+
+// ============ DASHBOARD ============
+function renderDashboard(){
+  const s=DATA.settings, W=DATA.weights;
+  const cur=W.length?W[W.length-1].weight:s.startWeight;
+  const goal=s.goalWeight, start=s.startWeight;
+
+  const today=new Date();
+  document.getElementById('todayDate').textContent=today.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  document.getElementById('dashCurrentWeight').innerHTML=(cur||'—')+'<span class="unit"> kg</span>';
+  document.getElementById('dashGoalWeight').innerHTML=goal+'<span class="unit"> kg</span>';
+
+  const totalToLose=start-goal;
+  const lost=start-cur;
+  const pct=totalToLose>0?Math.min(100,Math.max(0,Math.round(lost/totalToLose*100))):0;
+  const remaining=(cur-goal).toFixed(1);
+  document.getElementById('dashWeightToGo').textContent=cur>goal?`zbývá ${remaining} kg`:'Cíl splněn! 🎉';
+  document.getElementById('dashWeightChange').textContent=
+    W.length>=2?`${(W[W.length-1].weight-W[0].weight).toFixed(1)} kg od startu`:
+    (lost>0?`-${lost.toFixed(1)} kg od startu`:`+${Math.abs(lost).toFixed(1)} kg`);
+
+  const circumference=2*Math.PI*78;
+  const offset=circumference-(pct/100)*circumference;
+  document.getElementById('progressRing').setAttribute('stroke-dashoffset',offset);
+  document.getElementById('progressPct').textContent=pct+'%';
+  document.getElementById('progressText').textContent=
+    pct===0?'Začni zadáním aktuální váhy':
+    pct<100?`Už jsi ${pct}% u cíle! Jen tak dál 💪`:
+    'Gratulace! Dosáhla jsi cíle! 🎉';
+
+  const bmi=calcBMI(cur,s.height);
+  const cat=bmiCat(bmi);
+  document.getElementById('dashBMI').textContent=bmi?bmi.toFixed(1):'—';
+  const bmiEl=document.getElementById('dashBMICat');
+  bmiEl.textContent=cat.txt;
+  bmiEl.className='sub '+(bmi>=25?'warn':'');
+
+  const bmr=calcBMR(cur,s.height,s.age);
+  const tdee=calcTDEE(bmr,s.activity);
+  const targetCal=calcTargetCal(tdee);
+  document.getElementById('dashCalories').innerHTML=(targetCal||'—')+'<span class="unit"> kcal</span>';
+
+  const todayStr=new Date().toISOString().split('T')[0];
+  const todayCI=DATA.checkins[todayStr];
+  if(todayCI){
+    const done=todayCI.filter(c=>c).length;
+    document.getElementById('todayCheckinSummary').innerHTML=`
+      <div style="text-align:center;padding:14px 0">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;background:var(--grad-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.04em">${done}/6</div>
+        <div style="color:var(--text-muted);font-size:13px;font-weight:600;margin-top:4px">splněno dnes</div>
+      </div>`;
+  }
+
+  updateStreak();
+  showTip();
+
+  if(dashChart) dashChart.destroy();
+  if(W.length>0){
+    const ctx=document.getElementById('dashChart').getContext('2d');
+    const grad=ctx.createLinearGradient(0,0,0,100);
+    grad.addColorStop(0,'rgba(255,77,141,0.25)');
+    grad.addColorStop(1,'rgba(255,77,141,0)');
+    dashChart=new Chart(ctx,{
+      type:'line',
+      data:{
+        labels:W.map(e=>formatDate(e.date)),
+        datasets:[
+          {label:'Váha',data:W.map(e=>e.weight),borderColor:'#ff4d8d',backgroundColor:grad,fill:true,tension:0.35,pointRadius:4,pointBackgroundColor:'#ff4d8d',borderWidth:3},
+          {label:'Cíl',data:W.map(()=>goal),borderColor:'#ffd24d',borderDash:[8,4],pointRadius:0,fill:false,borderWidth:2}
+        ]
+      },
+      options:{
+        responsive:true,
+        plugins:{legend:{labels:{color:'#e8d5dc',font:{family:'Plus Jakarta Sans',weight:600,size:12}}}},
+        scales:{
+          x:{ticks:{color:'#a08894',maxTicksLimit:7,font:{family:'Plus Jakarta Sans',size:11}},grid:{color:'rgba(255,255,255,0.03)'}},
+          y:{ticks:{color:'#a08894',font:{family:'Plus Jakarta Sans',size:11}},grid:{color:'rgba(255,255,255,0.03)'}}
+        }
+      }
+    });
+  }
+}
+
+function updateStreak(){
+  let streak=0;
+  const today=new Date();
+  for(let i=0;i<365;i++){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const ds=d.toISOString().split('T')[0];
+    if(DATA.checkins[ds]&&DATA.checkins[ds].some(c=>c)) streak++;
+    else if(i>0) break;
+    else if(i===0&&!DATA.checkins[ds]) break;
+  }
+  document.getElementById('streakBadge').textContent=`🔥 ${streak}`;
+  const sd=document.getElementById('streakDisplay');
+  if(sd) sd.textContent=streak+' dní';
+  const tc=document.getElementById('totalCheckins');
+  if(tc) tc.textContent=Object.values(DATA.checkins).filter(c=>c.some(x=>x)).length;
+  const wc=document.getElementById('weekCheckins');
+  if(wc){
+    let w=0;
+    for(let i=0;i<7;i++){
+      const d=new Date(today); d.setDate(d.getDate()-i);
+      const ds=d.toISOString().split('T')[0];
+      if(DATA.checkins[ds]&&DATA.checkins[ds].some(c=>c)) w++;
+    }
+    wc.textContent=w+'/7';
+  }
+}
+
+// ============ BODY TYPE ============
+const BODY_TYPES=[
+  {id:'pear',name:'Hruška',icon:'🍐',desc:'Užší ramena, širší boky. Tuk na boky a stehna.'},
+  {id:'apple',name:'Jablko',icon:'🍎',desc:'Širší střed těla. Tuk kolem pasu.'},
+  {id:'hourglass',name:'Přesýpací hodiny',icon:'⏳',desc:'Vyvážená ramena a boky, užší pas.'},
+  {id:'rectangle',name:'Obdélník',icon:'📏',desc:'Rovnoměrné rozměry, méně pasu.'},
+  {id:'inverted',name:'Obrácený trojúhelník',icon:'🔻',desc:'Širší ramena, užší boky.'}
+];
+const GOAL_SHAPES=[
+  {id:'lean',name:'Štíhlá',icon:'🧘‍♀️',desc:'štíhlá, lehká postava, tónované svaly bez objemu'},
+  {id:'toned',name:'Tónovaná',icon:'💪',desc:'jemně vyrysovaná, definované svaly, ženské tvary'},
+  {id:'athletic',name:'Atletická',icon:'🏃‍♀️',desc:'silnější, sportovní postava, viditelná definice'},
+  {id:'curvy',name:'Křivková',icon:'⏳',desc:'zdůraznění pasu, tvarované boky a hýždě'}
+];
+const BODY_TYPE_INFO={
+  pear:{focus:'Zaměř se na horní část těla (ramena, záda, paže) pro vyvážení. Spodní partie jen tonizovat — nebuildovat objem.',tips:['Posilování horního těla 2x týdně','Kardio pro spalování tuku na stehnech','Dřepy a výpady s vlastní vahou','Hip thrust s lehkou zátěží']},
+  apple:{focus:'Spalování břišního tuku a posílení core. Kardio je klíčové.',tips:['HIIT 3x týdně','Core cviky (plank, hollow body)','Posilování spodního těla pro vyvážení','Dostatek bílkovin pro udržení svalů']},
+  hourglass:{focus:'Udržuj vyváženost. Tonizuj celé tělo rovnoměrně. Důraz na pas.',tips:['Celkový tonizační trénink','Core cviky pro definici pasu','Rovnoměrné rozložení kardia a silového tréninku','Dostatek bílkovin']},
+  rectangle:{focus:'Vytvoř iluzi pasu. Zaměř se na boky, ramena a core.',tips:['Vyšší objem na hýždě a bocích (dřepy, výpady)','Core rotace (Russian twists)','Side plank pro úpony','Kardio pro udržení štíhlosti']},
+  inverted:{focus:'Zvyš objem na spodním těle pro vyvážení širších ramen.',tips:['Dřepy, výpady, hip thrust pro nohy a hýždě','Omezený objem na ramena a záda','Kardio pro celkovou redukci','Vyšší příjem bílkovin']}
+};
+const GOAL_SHAPE_INFO={
+  lean:{focus:'Největší důraz na kardio a kalorický deficit. Silový trénink s vlastní vahou, vysoké opakování, žádné těžké váhy.',tips:['Kardio 4-5x týdně (30-45 min)','Vysoké opakování (15-25) s lehkou zátěží','Kalistenika / pilates','Jóga pro flexibilitu']},
+  toned:{focus:'Vyvážený přístup — kardio + silový trénink se střední zátěží. Důraz na definici, ne na objem.',tips:['Silový trénink 3-4x týdně','Střední váhy (8-15 opakování)','Kardio 3x týdně (20-30 min)','Dostatek bílkovin (1.8g/kg)']},
+  athletic:{focus:'Větší objem a intenzita. Postupně zvyšuj váhy. Důraz na sílu a výkon.',tips:['Silový trénink 4-5x týdně','Střední až vyšší váhy (6-12 opakování)','HIIT 2-3x týdně','Vyšší příjem bílkovin (2g/kg)']},
+  curvy:{focus:'Buduj hýždě a stehna, udržuj pas štíhlý. Důraz na tvarování.',tips:['Hip thrust, dřepy, výpady (8-15 opakování)','Core pro úzký pas','Mírné kardio pro udržení pasu','Zdravé tuky pro ženské tvary']}
+};
+
+function renderBodyTypes(){
+  const c=document.getElementById('bodyTypes');
+  c.innerHTML=BODY_TYPES.map(bt=>
+    `<div class="selector ${DATA.settings.bodyType===bt.id?'selected':''}" onclick="selectBodyType('${bt.id}')">
+      <div class="shape">${bt.icon}</div>
+      <div class="name">${bt.name}</div>
+      <div class="desc">${bt.desc}</div>
+    </div>`).join('');
+
+  if(DATA.settings.bodyType){
+    const info=BODY_TYPE_INFO[DATA.settings.bodyType];
+    document.getElementById('bodyTypeInfo').style.display='block';
+    document.getElementById('bodyTypeInfo').innerHTML=`
+      <div class="info-box">
+        <h3>🎯 Fokus pro tvůj typ</h3>
+        <p>${info.focus}</p>
+        <h3 style="margin-top:14px">📋 Konkrétní kroky</h3>
+        <ul>${info.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+      </div>`;
+  }
+
+  const gc=document.getElementById('goalShapes');
+  gc.innerHTML=GOAL_SHAPES.map(gs=>
+    `<div class="selector ${DATA.settings.goalShape===gs.id?'selected':''}" onclick="selectGoalShape('${gs.id}')">
+      <div class="shape">${gs.icon}</div>
+      <div class="name">${gs.name}</div>
+      <div class="desc">${gs.desc}</div>
+    </div>`).join('');
+
+  if(DATA.settings.goalShape){
+    const info=GOAL_SHAPE_INFO[DATA.settings.goalShape];
+    document.getElementById('goalShapeInfo').style.display='block';
+    document.getElementById('goalShapeInfo').innerHTML=`
+      <div class="info-box">
+        <h3>🎯 Tréninkový fokus</h3>
+        <p>${info.focus}</p>
+        <h3 style="margin-top:14px">📋 Jak na to</h3>
+        <ul>${info.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+      </div>`;
+  }
+}
+function selectBodyType(id){
+  DATA.settings.bodyType=id; saveData(); renderBodyTypes();
+  toast('Typ postavy uložen 💪');
+}
+function selectGoalShape(id){
+  DATA.settings.goalShape=id; saveData(); renderBodyTypes();
+  toast('Cílový tvar uložen 🎯');
+}
+window.selectBodyType = selectBodyType;
+window.selectGoalShape = selectGoalShape;
+
+// ============ WORKOUT ============
+const WORKOUT_PLAN=[
+  {day:'Pondělí',focus:'Spodní partie — nohy & hýždě',exercises:[
+    {name:'Dřepy (bodyweight)',detail:'3 série, pomalu, kontrola držení',sets:'3×15-20'},
+    {name:'Výpady vpřed',detail:'střídavě, levá/pravá noha',sets:'3×12 každá'},
+    {name:'Hip thrust (light weight)',detail:'pánev nahoru, stáhnout hýždě',sets:'3×15'},
+    {name:'Glute bridge',detail:'1 noha nahoru, střídavě',sets:'3×12 každá'},
+    {name:'Wall sit',detail:'30-45 sekund, 3 série',sets:'3×30-45s'},
+    {name:'Cardio',detail:'rychlá chůze / běh 30 min',sets:'30 min'}
+  ]},
+  {day:'Úterý',focus:'Horní partie + core',exercises:[
+    {name:'Kliky (na kolenou nebo klasické)',detail:'kontrola, pomalu dolů',sets:'3×8-12'},
+    {name:'Tahy s gumou / inverted rows',detail:'záda, lopatky k sobě',sets:'3×12'},
+    {name:'Ramena — boční zdvih (light DB)',detail:'pomalu, kontrola',sets:'3×12'},
+    {name:'Plank',detail:'držet, stáhnout core',sets:'3×30-45s'},
+    {name:'Russian twists',detail:'rotace, pomalu',sets:'3×15 každá strana'},
+    {name:'Cardio',detail:'HIIT 15-20 min',sets:'15-20 min'}
+  ]},
+  {day:'Středa',focus:'Aktivní regenerace',exercises:[
+    {name:'Jóga / stretching',detail:'celé tělo, klidné tempo',sets:'30 min'},
+    {name:'Procházka',detail:'lehká, venku',sets:'45 min'},
+    {name:'Foam roller',detail:'masáž svalů, uvolnění',sets:'10 min'}
+  ]},
+  {day:'Čtvrtek',focus:'Nohy — tonizace',exercises:[
+    {name:'Sumo dřepy',detail:'široký postoj, venku kolena',sets:'3×15'},
+    {name:'Reverse lunges',detail:'krok vzad, kontrola',sets:'3×12 každá'},
+    {name:'Step-ups',detail:'na lavici / schod, střídavě',sets:'3×10 každá'},
+    {name:'Leg raises (ležící)',detail:'spodní partie břicha',sets:'3×15'},
+    {name:'Donkey kicks',detail:'hýždě, pomalu',sets:'3×15 každá'},
+    {name:'Cardio',detail:'běh / chůze 30 min',sets:'30 min'}
+  ]},
+  {day:'Pátek',focus:'Celé tělo + core',exercises:[
+    {name:'Burpees',detail:'celé tělo, pomalé tempo',sets:'3×8-10'},
+    {name:'Mountain climbers',detail:'rychle, core stále stažený',sets:'3×30s'},
+    {name:'Kliky',detail:'pro střed těla',sets:'3×10'},
+    {name:'Squat to press',detail:'dřep + ramena (s lahví vody)',sets:'3×12'},
+    {name:'Plank with shoulder taps',detail:'stabilita, střídavě',sets:'3×20'},
+    {name:'Cardio',detail:'HIIT 15 min',sets:'15 min'}
+  ]},
+  {day:'Sobota',focus:'Kardio den',exercises:[
+    {name:'Dlouhé kardio',detail:'běh / rychlá chůze / kolo',sets:'45-60 min'},
+    {name:'Stretching',detail:'závěreční protažení',sets:'15 min'}
+  ]},
+  {day:'Neděle',focus:'Rest day — odpočinek',exercises:[
+    {name:'Lehká procházka',detail:'volitelné, relaxační',sets:'20-30 min'},
+    {name:'Stretching',detail:'volitelné',sets:'10 min'},
+    {name:'Příprava na nový týden',detail:'plánování jídel, nákup',sets:'—'}
+  ]}
+];
+
+function renderWorkout(){
+  const c=document.getElementById('workoutPlan');
+  const today=new Date().getDay();
+  const dayMap={1:'Pondělí',2:'Úterý',3:'Středa',4:'Čtvrtek',5:'Pátek',6:'Sobota',0:'Neděle'};
+  const todayName=dayMap[today];
+
+  c.innerHTML=WORKOUT_PLAN.map((day,di)=>{
+    const isToday=day.day===todayName;
+    const dayKey=`day_${di}`;
+    const progress=DATA.workoutProgress[dayKey]||{};
+    const totalEx=day.exercises.length;
+    const doneEx=day.exercises.filter((_,ei)=>progress[`ex_${ei}`]).length;
+
+    return `<div class="workout-day ${isToday?'today':''}">
+      <div class="day-header">
+        <div class="day-name">${day.day}</div>
+        ${isToday?'<div class="today-badge">Dnes</div>':''}
+        ${doneEx>0?`<div class="badge badge-pink">${doneEx}/${totalEx} ✓</div>`:''}
+      </div>
+      <div class="day-focus">${day.focus}</div>
+      ${day.exercises.map((ex,ei)=>{
+        const exKey=`ex_${ei}`;
+        const done=progress[exKey];
+        return `<div class="exercise">
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-detail">${ex.detail}</div>
+          </div>
+          <div class="ex-sets">${ex.sets}</div>
+          <div class="done-check ${done?'done':''}" onclick="toggleExercise(${di},${ei})">${done?'✓':''}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+function toggleExercise(di,ei){
+  const dk=`day_${di}`, ek=`ex_${ei}`;
+  if(!DATA.workoutProgress[dk]) DATA.workoutProgress[dk]={};
+  DATA.workoutProgress[dk][ek]=!DATA.workoutProgress[dk][ek];
+  saveData(); renderWorkout();
+}
+window.toggleExercise = toggleExercise;
+
+// ============ MEALS ============
+const MEAL_PLAN=[
+  {day:'Den 1-2',cal:1450,meals:[
+    {name:'Snídaně',food:'Ovesná kaše (50g) + banán + lžíce medu + 15g mandlí',info:'~380 kcal | 12P 55C 12F'},
+    {name:'Svačina',food:'Bílý jogurt (150g) + borůvky + skořice',info:'~120 kcal | 15P 15C 2F'},
+    {name:'Oběd',food:'Kuřecí prsa (120g) + quinoa (50g) + zelenina',info:'~420 kcal | 35P 40C 12F'},
+    {name:'Odpolední svačina',food:'Mrkev + hummus (2 lžíce)',info:'~150 kcal | 5P 15C 8F'},
+    {name:'Večeře',food:'Losos (100g) + brokolice + batát (100g)',info:'~380 kcal | 28P 25C 18F'}
+  ]},
+  {day:'Den 3-4',cal:1450,meals:[
+    {name:'Snídaně',food:'2 vařená vejce + celozrnný chléb (1 plátek) + rajče',info:'~350 kcal | 20P 25C 16F'},
+    {name:'Svačina',food:'Jablko + 10 ořechů vlašských',info:'~180 kcal | 4P 20C 12F'},
+    {name:'Oběd',food:'Krůtí prsa (120g) + rýže (50g) + zeleninový salát',info:'~420 kcal | 35P 45C 10F'},
+    {name:'Odpolední svačina',food:'Tvaroh (100g) + jahody',info:'~130 kcal | 18P 10C 2F'},
+    {name:'Večeře',food:'Tofu (100g) + restovaná zelenina + olivový olej',info:'~370 kcal | 20P 15C 22F'}
+  ]},
+  {day:'Den 5-6',cal:1450,meals:[
+    {name:'Snídaně',food:'Smoothie: spinát, banán, protein, mléko mandlové',info:'~320 kcal | 25P 30C 8F'},
+    {name:'Svačina',food:'Rajče + mozzarella light (50g)',info:'~150 kcal | 12P 8C 9F'},
+    {name:'Oběd',food:'Hovězí libové (100g) + pohanka (50g) + zelenina',info:'~430 kcal | 32P 38C 14F'},
+    {name:'Odpolední svačina',food:'Bílý jogurt (100g) + lněné semínko',info:'~140 kcal | 14P 8C 6F'},
+    {name:'Večeře',food:'Kuřecí prsa (100g) + květák (rýže) + zelenina',info:'~410 kcal | 30P 20C 18F'}
+  ]},
+  {day:'Den 7 (Rest day)',cal:1400,meals:[
+    {name:'Snídaně',food:'2 krajíce celozrnného chleba + avokádo (1/4) + vejce',info:'~380 kcal | 14P 30C 18F'},
+    {name:'Svačina',food:'Ořechy (20g) + čerstvé ovoce',info:'~180 kcal | 5P 18C 12F'},
+    {name:'Oběd',food:'Grilovaný kuřecí salát s olivovým základem',info:'~400 kcal | 35P 20C 18F'},
+    {name:'Odpolední svačina',food:'Tvaroh (100g) + ovoce',info:'~130 kcal | 18P 10C 2F'},
+    {name:'Večeře',food:'Pečený losos (80g) + zelenina + rýže (40g)',info:'~420 kcal | 28P 30C 16F'}
+  ]}
+];
+
+function renderMeals(){
+  const s=DATA.settings;
+  const cur=DATA.weights.length?DATA.weights[DATA.weights.length-1].weight:s.startWeight;
+  const bmr=calcBMR(cur,s.height,s.age);
+  const tdee=calcTDEE(bmr,s.activity);
+  const targetCal=calcTargetCal(tdee);
+  const macros=calcMacros(targetCal,cur);
+
+  if(targetCal){
+    document.getElementById('mealDailyCal').textContent=targetCal+' kcal';
+    document.getElementById('barP').style.width=macros.pPct+'%';
+    document.getElementById('barC').style.width=macros.cPct+'%';
+    document.getElementById('barF').style.width=macros.fPct+'%';
+    document.getElementById('legP').textContent=macros.p+'g';
+    document.getElementById('legC').textContent=macros.c+'g';
+    document.getElementById('legF').textContent=macros.f+'g';
+  }
+
+  document.getElementById('mealPlan').innerHTML=MEAL_PLAN.map(day=>
+    `<div class="meal-day">
+      <div class="day-title">${day.day} <span class="day-cal">~${day.cal} kcal</span></div>
+      ${day.meals.map(m=>
+        `<div class="meal">
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-food">${m.food}</div>
+          <div class="meal-info">${m.info}</div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ============ HEALTH ============
+function renderHealth(){
+  const s=DATA.settings;
+  const cur=DATA.weights.length?DATA.weights[DATA.weights.length-1].weight:s.startWeight;
+  const bmi=calcBMI(cur,s.height);
+  const cat=bmiCat(bmi);
+  const bmr=calcBMR(cur,s.height,s.age);
+  const tdee=calcTDEE(bmr,s.activity);
+  const ideal=Math.round(22*((s.height/100)**2)*10)/10;
+
+  document.getElementById('healthBMI').textContent=bmi?bmi.toFixed(1):'—';
+  const bc=document.getElementById('healthBMICat');
+  bc.textContent=cat.txt;
+  bc.className='bmi-cat '+cat.cls;
+
+  document.getElementById('healthBMR').innerHTML=(bmr||'—')+'<span class="unit"> kcal</span>';
+  document.getElementById('healthTDEE').innerHTML=(tdee||'—')+'<span class="unit"> kcal</span>';
+  document.getElementById('healthIdeal').innerHTML=ideal+'<span class="unit"> kg</span>';
+
+  const today=new Date().toISOString().split('T')[0];
+  const cups=DATA.hydration[today]||0;
+  const tr=document.getElementById('hydrationTracker');
+  tr.innerHTML=Array.from({length:10},(_,i)=>
+    `<div class="water-cup ${i<cups?'filled':''}" onclick="toggleWater(${i})"></div>`
+  ).join('');
+  document.getElementById('waterCount').textContent=cups;
+
+  renderMeasuresLog();
+}
+function toggleWater(idx){
+  const today=new Date().toISOString().split('T')[0];
+  const cur=DATA.hydration[today]||0;
+  DATA.hydration[today]=idx<cur?idx:idx+1;
+  if(DATA.hydration[today]===0) delete DATA.hydration[today];
+  saveData(); renderHealth();
+}
+window.toggleWater = toggleWater;
+function saveMeasures(){
+  const m={
+    date:new Date().toISOString().split('T')[0],
+    waist:parseFloat(document.getElementById('measureWaist').value)||null,
+    hips:parseFloat(document.getElementById('measureHips').value)||null,
+    thigh:parseFloat(document.getElementById('measureThigh').value)||null,
+    arm:parseFloat(document.getElementById('measureArm').value)||null
+  };
+  if(!m.waist&&!m.hips&&!m.thigh&&!m.arm){ toast('Zadej alespoň jednu míru'); return; }
+  // remove existing for today
+  DATA.measures=DATA.measures.filter(e=>e.date!==m.date);
+  DATA.measures.push(m); saveData();
+  ['measureWaist','measureHips','measureThigh','measureArm'].forEach(id=>document.getElementById(id).value='');
+  toast('Míry uloženy 📏');
+  renderMeasuresLog();
+}
+window.saveMeasures = saveMeasures;
+function renderMeasuresLog(){
+  const log=document.getElementById('measuresLog');
+  if(DATA.measures.length===0){
+    log.innerHTML='<div class="empty-state"><div class="emoji">📏</div><div class="text">Zatím žádné míry</div></div>';
+    return;
+  }
+  log.innerHTML=[...DATA.measures].reverse().map(m=>
+    `<div class="log-item">
+      <span class="d">${formatDate(m.date)}</span>
+      <span style="font-size:12.5px;color:var(--text-2);text-align:right">Pás: ${m.waist||'—'} • Boky: ${m.hips||'—'} • Stehno: ${m.thigh||'—'} • Paže: ${m.arm||'—'}</span>
+      <button class="del" onclick="deleteMeasure('${m.date}')">🗑️</button>
+    </div>`).join('');
+}
+function deleteMeasure(date){
+  if(!confirm('Smazat záznam měření?')) return;
+  DATA.measures=DATA.measures.filter(e=>e.date!==date);
+  saveData(); renderMeasuresLog();
+  toast('Měření smazáno');
+}
+window.deleteMeasure = deleteMeasure;
+
+// ============ CHECK-IN ============
+const CHECKIN_ITEMS=[
+  {icon:'💪',label:'Silový trénink'},
+  {icon:'🏃‍♀️',label:'Kardio'},
+  {icon:'🥗',label:'Jídelníček'},
+  {icon:'💧',label:'2.5L vody'},
+  {icon:'😴',label:'7+ h spánku'},
+  {icon:'🧘‍♀️',label:'Stretching'}
+];
+function renderCheckin(){
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('checkinDate').textContent=formatDateLong(today);
+  const todayCI=DATA.checkins[today]||new Array(6).fill(false);
+
+  document.getElementById('checkinItems').innerHTML=CHECKIN_ITEMS.map((item,i)=>
+    `<div class="checkin-item ${todayCI[i]?'done':''}" onclick="toggleCheckinItem(${i})">
+      <div class="ci-icon">${item.icon}</div>
+      <div class="ci-label">${item.label}</div>
+      <div class="ci-status">${todayCI[i]?'✅ Splněno':'—'}</div>
+    </div>`
+  ).join('');
+
+  const history=document.getElementById('checkinHistory');
+  const dates=Object.keys(DATA.checkins).sort().reverse().slice(0,14);
+  if(dates.length===0){
+    history.innerHTML='<div class="empty-state"><div class="emoji">📅</div><div class="text">Zatím žádné check-iny</div></div>';
+  }else{
+    history.innerHTML=dates.map(d=>{
+      const ci=DATA.checkins[d];
+      const done=ci.filter(c=>c).length;
+      return `<div class="log-item">
+        <span class="d">${formatDateLong(d)}</span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--text-2)">${done}/6 <span style="color:var(--pink-400)">${'█'.repeat(done)}</span><span style="color:var(--line-2)">${'░'.repeat(6-done)}</span></span>
+        <button class="del" onclick="deleteCheckin('${d}')">🗑️</button>
+      </div>`;
+    }).join('');
+  }
+  updateStreak();
+}
+function toggleCheckinItem(idx){
+  const today=new Date().toISOString().split('T')[0];
+  if(!DATA.checkins[today]) DATA.checkins[today]=new Array(6).fill(false);
+  DATA.checkins[today][idx]=!DATA.checkins[today][idx];
+  saveData(); renderCheckin();
+}
+window.toggleCheckinItem = toggleCheckinItem;
+function deleteCheckin(date){
+  if(!confirm('Smazat check-in?')) return;
+  delete DATA.checkins[date];
+  saveData(); renderCheckin();
+  toast('Check-in smazán');
+}
+window.deleteCheckin = deleteCheckin;
+function saveCheckin(){
+  toast('Check-in uložen! ✅');
+  updateStreak(); renderDashboard();
+}
+window.saveCheckin = saveCheckin;
+
+// ============ SETTINGS ============
+function renderSettings(){
+  const s=DATA.settings;
+  document.getElementById('setName').value=s.name||'';
+  document.getElementById('setAge').value=s.age||'';
+  document.getElementById('setHeight').value=s.height||'';
+  document.getElementById('setStartWeight').value=s.startWeight||'';
+  document.getElementById('setGoalWeight').value=s.goalWeight||'';
+  document.getElementById('setActivity').value=s.activity||1.55;
+}
+function saveSettings(){
+  DATA.settings.name=document.getElementById('setName').value||'Blanka';
+  DATA.settings.age=parseInt(document.getElementById('setAge').value)||25;
+  DATA.settings.height=parseFloat(document.getElementById('setHeight').value)||168;
+  DATA.settings.startWeight=parseFloat(document.getElementById('setStartWeight').value)||63;
+  DATA.settings.goalWeight=parseFloat(document.getElementById('setGoalWeight').value)||55;
+  DATA.settings.activity=parseFloat(document.getElementById('setActivity').value)||1.55;
+  saveData();
+  toast('Nastavení uloženo ⚙️');
+  renderDashboard(); renderMeals(); renderWeightPage();
+  updateProfileMenu();
+}
+window.saveSettings = saveSettings;
+
+function updateProfileMenu(){
+  document.getElementById('pmName').textContent = DATA.settings.name || 'Blanka';
+  document.getElementById('pmEmail').textContent = USER ? USER.email : '—';
+  document.getElementById('avatarBtn').textContent = (DATA.settings.name||'B').charAt(0).toUpperCase();
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`fitlife_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('Data exportována 💾');
+}
+window.exportData = exportData;
+function importData(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      DATA={...DEFAULT_DATA,...JSON.parse(e.target.result)};
+      saveData();
+      toast('Data importována ✅');
+      renderAll();
+    }catch(err){ toast('Chyba importu — špatný soubor'); }
+  };
+  reader.readAsText(file);
+}
+window.importData = importData;
+function resetData(){
+  if(!confirm('Opravdu chceš smazat VŠECHNA data (váha, míry, check-iny)? Tato akce je nevratná!')) return;
+  DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  // keep settings name
+  const name = document.getElementById('setName').value || 'Blanka';
+  DATA.settings.name = name;
+  saveData();
+  toast('Všechna data smazána');
+  renderAll();
+}
+window.resetData = resetData;
+
+// ============ TIPS ============
+const TIPS=[
+  'Pij sklenici vody hned po probuzení — nastartuje metabolismus až o 30 %!',
+  'Bílkoviny v každém jídle = delší sytost a ochrana svalů při redukci.',
+  'Nejdůležitější jídlo je to, které sníš po tréninku — doplň bílkoviny a sacharidy.',
+  'Chůze 10 000 kroků denně spálí až 300-400 kcal navíc!',
+  'Pokud máš chuť na sladké, zkus nejprve vypít sklenici vody a počkat 10 minut.',
+  'Spánek 7-9 hodin je stejně důležitý jako cvičení — bez něj tělo šetří tuk.',
+  'Měj se ráno nalačno, ve stejnou dobu — váha se přirozeně mění během dne.',
+  'Dřepy jsou králem cviků — zapojí největší svaly a spálí nejvíc kalorií.',
+  'Pokud necvičíš, nejíš méně — jen uprav poměr makroživin.',
+  'Stres zvyšuje kortizol → ukládání tuku na břiše. Najdi si čas na relax.',
+  'Fotografie postavy každé 2 týdny ukážou pokrok, který váha neukáže.',
+  'Rozhoduje konzistence, ne dokonalost. 80 % čistá strava, 20 % oddech.',
+  'Kofein před tréninkem zvyšuje výkon a spalování tuku (káva 30 min předem).',
+  'Pokud váha stagnuje, nezoufej — svaly jsou těžší než tuk. Měj míry!',
+  'Největší chyba u žen = moc kardia, málo silového. Silový trénink tvaruje tělo!',
+  'Zdravé tuky (avokádo, ořechy, olivový olej) jsou nutné pro hormony — nevynechávej je.',
+  'Měj své "proč" jasně — napiš si důvod, proč to děláš, a čti si ho denně.'
+];
+function showTip(){
+  document.getElementById('tipOfDay').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+}
+
+// ============ MODAL ============
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('show');
+}
+window.closeModal = closeModal;
+
+// ============ UTILS ============
+function formatDate(iso){ return new Date(iso).toLocaleDateString('cs-CZ',{day:'numeric',month:'short'}); }
+function formatDateLong(iso){ return new Date(iso).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'long'}); }
+
+// ============ INIT ============
+function renderAll(){
+  renderDashboard();
+  renderWeightPage();
+  renderBodyTypes();
+  renderWorkout();
+  renderMeals();
+  renderHealth();
+  renderCheckin();
+  renderSettings();
+  updateProfileMenu();
+}
+
+window.addEventListener('firebaseReady', ()=>{
+  window._fb.onAuthStateChanged(window._fb.auth, async (user)=>{
+    if(user){
+      USER = user;
+      document.getElementById('loader').style.display='none';
+      document.getElementById('authScreen').style.display='none';
+      document.getElementById('mainApp').style.display='block';
+      // Load data from Firestore
+      try{
+        const docRef = window._fb.doc(window._fb.db, 'users', user.uid);
+        const docSnap = await window._fb.getDoc(docRef);
+        if(docSnap.exists()){
+          DATA = {...DEFAULT_DATA, ...docSnap.data()};
+          // Deep merge settings
+          DATA.settings = {...DEFAULT_DATA.settings, ...(docSnap.data().settings||{})};
+        }else{
+          // Create default doc
+          await window._fb.setDoc(docRef, JSON.parse(JSON.stringify(DEFAULT_DATA)));
+          DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        // Live sync
+        if(unsubSync) unsubSync();
+        unsubSync = window._fb.onSnapshot(docRef, (snap)=>{
+          if(snap.exists()){
+            const newData = snap.data();
+            // Only update if different (avoid loop)
+            if(JSON.stringify(newData)!==JSON.stringify(DATA)){
+              DATA = {...DEFAULT_DATA, ...newData, settings:{...DEFAULT_DATA.settings, ...(newData.settings||{})}};
+              renderAll();
+            }
+          }
+        });
+      }catch(e){
+        console.error('Load error:',e);
+        toast('Chyba načítání dat');
+      }
+      renderAll();
+    }else{
+      USER = null;
+      if(unsubSync){ unsubSync(); unsubSync=null; }
+      document.getElementById('loader').style.display='none';
+      document.getElementById('authScreen').style.display='flex';
+      document.getElementById('mainApp').style.display='none';
+    }
+  });
+});
+</script>
+</body>
+</html>
